@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Exam Simulator - 100 Questions | Bibsata</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #4338ca;
+    --primary-dark: #3730a3;
+    --primary-light: #eef0ff;
+    --accent: #0891b2;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --text-main: #1e1b3a;
+    --text-sub: #64607a;
+    --border-c: #e4e2f1;
+    --surface: #ffffff;
+    --bg-page: #f4f4fb;
+  }
+  body {
+    font-family: 'Inter', 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg-page);
+    background-image: radial-gradient(circle at 10% 0%, #ede9fe 0%, transparent 40%), radial-gradient(circle at 90% 10%, #e0f2fe 0%, transparent 40%);
+    color: var(--text-main);
+    direction: ltr;
+    padding: 24px 12px 60px;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(120deg, #4338ca 0%, #6d28d9 55%, #0891b2 100%);
+    color: #fff;
+    padding: 34px 24px;
+    border-radius: 20px;
+    text-align: center;
+    margin-bottom: 22px;
+    box-shadow: 0 10px 30px -8px rgba(67,56,202,0.45);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 85% -10%, rgba(255,255,255,0.18), transparent 55%);
+  }
+  .header-icon {
+    width: 54px; height: 54px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+    font-size: 26px;
+    position: relative;
+  }
+  .header h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; position: relative; letter-spacing: -0.3px; }
+  .header p { font-size: 13.5px; opacity: 0.88; font-weight: 400; position: relative; line-height: 1.6; }
+  .header .divider { width: 40px; height: 3px; background: rgba(255,255,255,0.4); border-radius: 3px; margin: 12px auto; position: relative; }
+
+  .progress-wrap {
+    background: #e5e3f5;
+    height: 7px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    height: 100%;
+    width: 0%;
+    border-radius: 6px;
+    transition: width .35s ease;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .badge {
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-c);
+    border-radius: 18px;
+    padding: 26px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px -6px rgba(67,56,202,0.08);
+  }
+  .question-text {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    line-height: 1.65;
+    color: var(--text-main);
+  }
+  .options { display: grid; gap: 10px; }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border-c);
+    border-radius: 12px;
+    background: #fbfbfe;
+    font-size: 15.5px;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+    color: var(--text-main);
+  }
+  .option-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+  .option-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    font-weight: 700;
+    box-shadow: 0 0 0 3px rgba(67,56,202,0.08);
+  }
+  .option-btn.correct-answer {
+    border-color: var(--success) !important;
+    background: var(--success-bg) !important;
+    color: #065f46 !important;
+  }
+  .option-btn.wrong-answer {
+    border-color: var(--danger) !important;
+    background: var(--danger-bg) !important;
+    color: #991b1b !important;
+  }
+  .option-btn:disabled { cursor: default; }
+  .opt-text { flex: 1; }
+  .result-icon { font-weight: 800; font-size: 16px; margin-left: 6px; flex-shrink: 0; }
+  .correct-answer .result-icon { color: #059669; }
+  .wrong-answer .result-icon { color: #dc2626; }
+  .opt-letter {
+    color: var(--primary);
+    font-weight: 800;
+    margin-right: 8px;
+    background: var(--primary-light);
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .instant-feedback {
+    display: none;
+    padding: 13px 16px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    border: 1.5px solid;
+  }
+  .instant-feedback.correct { background: var(--success-bg); border-color: #a7f3d0; color: #065f46; }
+  .instant-feedback.wrong { background: var(--danger-bg); border-color: #fecaca; color: #991b1b; }
+
+  .explain-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--surface);
+    border: 1.5px dashed var(--border-c);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 16px;
+  }
+  .explain-btn:hover { background: var(--primary-light); }
+  .explanation-box {
+    display: none;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 14.5px;
+    line-height: 1.75;
+    border: 1.5px solid;
+  }
+  .explanation-box.correct { background: var(--success-bg); border-color: #a7f3d0; color: #065f46; }
+  .explanation-box.wrong { background: var(--danger-bg); border-color: #fecaca; color: #991b1b; }
+  .explanation-box .verdict { font-weight: 800; margin-bottom: 8px; display: block; font-size: 14px; }
+
+  .nav-row { display: flex; gap: 10px; margin-bottom: 18px; }
+  .nav-btn {
+    flex: 1;
+    padding: 13px;
+    border: 1.5px solid var(--border-c);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text-main);
+  }
+  .nav-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+  .nav-btn:disabled { background: #f0f0f5; color: #c4c2d6; border-color: #eee; cursor: default; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(120deg, var(--primary), var(--accent));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-bottom: 10px;
+    box-shadow: 0 8px 20px -8px rgba(67,56,202,0.5);
+  }
+  .submit-btn:hover { opacity: 0.92; }
+
+  .result-card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 40px 24px 32px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 24px -8px rgba(67,56,202,0.12);
+    border: 1px solid var(--border-c);
+  }
+  .result-ring {
+    width: 130px; height: 130px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .result-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .result-ring-value { font-size: 26px; font-weight: 800; color: var(--text-main); position: relative; }
+  .result-emoji { font-size: 40px; margin-bottom: 4px; }
+  .result-score { font-size: 17px; color: var(--text-sub); margin: 4px 0 2px; font-weight: 700; }
+  .result-pct { font-size: 22px; margin: 4px 0 10px; font-weight: 800; color: var(--primary); }
+  .result-msg { font-size: 14.5px; color: var(--text-sub); margin-top: 6px; font-weight: 600; }
+
+  .cat-breakdown { display: grid; gap: 10px; margin-bottom: 20px; }
+  .cat-row {
+    background: var(--surface);
+    border: 1px solid var(--border-c);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .cat-row-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
+  .cat-row-top .cat-score { color: var(--primary); }
+  .cat-bar-wrap { background: #eeeef7; height: 6px; border-radius: 4px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 4px; }
+
+  .contact-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 16px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 15.5px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 16px -6px rgba(0,0,0,0.2);
+  }
+  .wa-btn { background: #25D366; }
+  .wa-btn:hover { background: #20b959; }
+  .camp-btn { background: linear-gradient(120deg, var(--primary), var(--accent)); }
+  .camp-btn:hover { opacity: 0.92; }
+
+  .retry-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--surface);
+    border: 1.5px solid var(--border-c);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .retry-btn:hover { background: var(--primary-light); }
+
+  .review-list { display: none; }
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border-c);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+  .review-item .q-num { font-size: 12.5px; color: var(--text-sub); margin-bottom: 6px; font-weight: 700; }
+  .review-item .q-text { font-size: 15px; margin-bottom: 10px; font-weight: 700; color: var(--text-main); }
+  .review-item .ans-line { font-size: 13.5px; margin-bottom: 4px; font-weight: 600; }
+  .review-item .ans-line.correct { color: #059669; }
+  .review-item .ans-line.wrong { color: #dc2626; }
+  .review-item .explain-line { font-size: 13px; color: var(--text-sub); margin-top: 8px; line-height: 1.7; border-top: 1px dashed var(--border-c); padding-top: 10px; }
+
+  .footer {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: #a09dbd;
+    border-top: 1px solid var(--border-c);
+    padding-top: 18px;
+    font-weight: 600;
+    line-height: 1.8;
+  }
+
+  .toggle-review-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--surface);
+    border: 1.5px solid var(--border-c);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 18px;
+  }
+  .toggle-review-btn:hover { background: var(--primary-light); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-icon">🎓</div>
+    <h1>Math Exam Simulator</h1>
+    <div class="divider"></div>
+    <p>100 Practice Questions - Assistant Teacher Math Competition</p>
+    <p>By Mr. Mohamed Sayed &amp; Ms. Nourhan Ibrahim | Bibsata Page</p>
+  </div>
+
+  <div id="examView">
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="meta-row">
+      <span id="qCounter"></span>
+      <span class="badge" id="qCategory"></span>
+    </div>
+
+    <div class="card">
+      <div class="question-text" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+    </div>
+
+    <div class="instant-feedback" id="instantFeedback"></div>
+
+    <button class="explain-btn" id="explainBtn" style="display:none;" onclick="toggleExplanation()">💡 Show Explanation</button>
+    <div class="explanation-box" id="explanationBox"></div>
+
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">← Previous</button>
+      <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" style="display:none;" onclick="submitExam()">📊 Grade My Exam</button>
+  </div>
+
+  <div id="resultView" style="display:none;">
+    <div class="result-card">
+      <div class="result-ring">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="56" fill="none" stroke="#eeeef7" stroke-width="12"/>
+          <circle id="ringFill" cx="65" cy="65" r="56" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352"/>
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4338ca"/>
+              <stop offset="100%" stop-color="#0891b2"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="result-ring-value" id="resultRingValue">0%</div>
+      </div>
+      <div class="result-emoji" id="resultEmoji"></div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-pct" id="resultPct"></div>
+      <div class="result-msg" id="resultMsg"></div>
+    </div>
+
+    <div class="cat-breakdown" id="catBreakdown"></div>
+
+    <button class="toggle-review-btn" onclick="toggleReview()">📋 Show Answer Review</button>
+    <div class="review-list" id="reviewList"></div>
+
+    <a href="https://wa.me/201505191893" target="_blank" class="contact-btn wa-btn">📱 Contact via WhatsApp - 01505191893</a>
+    <a href="https://wa.me/201505191893?text=I%20want%20to%20join%20the%20training%20camp" target="_blank" class="contact-btn camp-btn">🎯 Join the Training Camp</a>
+
+    <button class="retry-btn" onclick="restartExam()">🔄 Retry the Exam</button>
+  </div>
+
+  <div class="footer">
+    <p>Prepared by: Mr. Mohamed Sayed &amp; Ms. Nourhan Ibrahim</p>
+    <p>Bibsata Page</p>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+{ category: "Statistics & Probability", text: "A fair coin is tossed 2 times. What is the probability of getting heads both times?", options: ["1/2","1/4","3/4","1"], correct: 1, explanation: "P(2 heads) = 1/2 × 1/2 = 1/4." },
+{ category: "Statistics & Probability", text: "A fair coin is tossed 3 times. What is the probability of getting heads all 3 times?", options: ["1/6","1/8","3/8","1/4"], correct: 1, explanation: "P(3 heads) = (1/2)³ = 1/8." },
+{ category: "Statistics & Probability", text: "A fair coin is tossed 2 times. What is the probability of getting exactly 1 head?", options: ["1/4","1/3","1/2","3/4"], correct: 2, explanation: "Favorable outcomes: HT, TH = 2 out of 4 total = 2/4 = 1/2." },
+{ category: "Statistics & Probability", text: "A fair coin is tossed 3 times. What is the probability of getting exactly 2 heads?", options: ["1/4","3/8","1/2","5/8"], correct: 1, explanation: "Favorable outcomes: HHT, HTH, THH = 3 out of 8 = 3/8." },
+{ category: "Statistics & Probability", text: "Two fair dice are rolled. What is the probability that the sum is 4 or less?", options: ["1/6","5/36","1/36","1/9"], correct: 0, explanation: "Favorable sums: 2,3,4 give 6 outcomes out of 36 total = 6/36 = 1/6." },
+{ category: "Statistics & Probability", text: "Two fair dice are rolled. What is the probability that the sum is 5 or less?", options: ["5/18","1/6","1/4","5/36"], correct: 0, explanation: "10 outcomes give a sum ≤5 out of 36 total = 10/36 = 5/18." },
+{ category: "Statistics & Probability", text: "Two fair dice are rolled. What is the probability that the sum is 6 or less?", options: ["1/3","5/12","5/18","1/2"], correct: 1, explanation: "15 outcomes give a sum ≤6 out of 36 total = 15/36 = 5/12." },
+{ category: "Statistics & Probability", text: "A number is chosen at random from 1 to 20. What is the probability that it is prime?", options: ["2/5","1/2","3/10","1/4"], correct: 0, explanation: "Primes ≤20: 2,3,5,7,11,13,17,19 = 8 numbers. Probability = 8/20 = 2/5." },
+{ category: "Statistics & Probability", text: "A number is chosen at random from 1 to 30. What is the probability that it is prime?", options: ["2/5","1/3","3/10","1/2"], correct: 1, explanation: "Primes ≤30: 2,3,5,7,11,13,17,19,23,29 = 10 numbers. Probability = 10/30 = 1/3." },
+{ category: "Statistics & Probability", text: "A number is chosen at random from 1 to 40. What is the probability that it is prime?", options: ["1/3","2/5","3/10","1/4"], correct: 2, explanation: "Primes ≤40: there are 12 of them. Probability = 12/40 = 3/10." },
+{ category: "Statistics & Probability", text: "Which of the following values CANNOT be a correlation coefficient?", options: ["0.5","-0.3","2.5","1"], correct: 2, explanation: "A correlation coefficient must lie between -1 and +1. The value 2.5 is outside this range." },
+{ category: "Statistics & Probability", text: "Which of the following values CANNOT be a correlation coefficient?", options: ["-0.8","0.9","-1.5","0"], correct: 2, explanation: "A correlation coefficient must lie between -1 and +1. The value -1.5 is outside this range." },
+{ category: "Statistics & Probability", text: "Which statistical measure is the difference between the largest and smallest value in a data set?", options: ["Mean","Median","Mode","Range"], correct: 3, explanation: "The range is defined as the difference between the maximum and minimum values." },
+{ category: "Statistics & Probability", text: "The mean score of 4 students is 15. A fifth student joins and the new mean becomes 16. What is the fifth student's score?", options: ["16","20","10","22"], correct: 1, explanation: "Sum of 4 = 4×15=60. Sum of 5 = 5×16=80. Fifth student's score = 80−60 = 20." },
+{ category: "Statistics & Probability", text: "The mean score of 5 students is 20. A sixth student joins and the new mean becomes 21. What is the sixth student's score?", options: ["21","26","24","30"], correct: 1, explanation: "Sum of 5 = 5×20=100. Sum of 6 = 6×21=126. Sixth student's score = 126−100 = 26." },
+{ category: "Statistics & Probability", text: "The mean score of 3 students is 10. A fourth student joins and the new mean becomes 12. What is the fourth student's score?", options: ["12","14","18","20"], correct: 2, explanation: "Sum of 3 = 3×10=30. Sum of 4 = 4×12=48. Fourth student's score = 48−30 = 18." },
+{ category: "Statistics & Probability", text: "What is the median of the consecutive integers from 2 to 17?", options: ["9","9.5","13","10"], correct: 1, explanation: "There are 16 numbers (even count), so the median is the average of the 8th and 9th values: (9+10)/2 = 9.5." },
+{ category: "Statistics & Probability", text: "What is the median of the consecutive integers from 5 to 20?", options: ["12","12.5","13","11.5"], correct: 1, explanation: "There are 16 numbers (even count), so the median is the average of the 8th and 9th values: (12+13)/2 = 12.5." },
+{ category: "Statistics & Probability", text: "What is the mean of the natural numbers from 1 to 10?", options: ["5","5.5","6","4.5"], correct: 1, explanation: "Mean of consecutive numbers = (first + last)/2 = (1+10)/2 = 5.5." },
+{ category: "Statistics & Probability", text: "What is the mean of the natural numbers from 1 to 20?", options: ["10","10.5","11","9.5"], correct: 1, explanation: "Mean of consecutive numbers = (first + last)/2 = (1+20)/2 = 10.5." },
+{ category: "Ratio & Word Problems", text: "A man bought an item and sold it at a 15% profit. If the selling price was $10,350, what was the original price?", options: ["9,000","8,500","10,000","11,000"], correct: 0, explanation: "Original price = selling price ÷ (1 + profit%) = 10,350 ÷ 1.15 = $9,000." },
+{ category: "Ratio & Word Problems", text: "A shopkeeper sold an item at a 20% profit for $12,000. What was the original price?", options: ["9,600","10,000","10,500","11,000"], correct: 1, explanation: "Original price = 12,000 ÷ 1.20 = $10,000." },
+{ category: "Ratio & Word Problems", text: "An item was sold at a 20% profit for $8,400. What was the original price?", options: ["6,800","7,200","7,000","7,500"], correct: 2, explanation: "Original price = 8,400 ÷ 1.20 = $7,000." },
+{ category: "Ratio & Word Problems", text: "A father's age is 3 times his son's age. If the son is 15 years old, how old is the father?", options: ["33","43","45","53"], correct: 2, explanation: "Father's age = 3 × 15 = 45 years." },
+{ category: "Ratio & Word Problems", text: "A father's age is 4 times his son's age. If the son is 12 years old, how old is the father?", options: ["40","44","48","52"], correct: 2, explanation: "Father's age = 4 × 12 = 48 years." },
+{ category: "Ratio & Word Problems", text: "A mother's age is twice her daughter's age, and the difference between their ages is 18 years. How old is the mother?", options: ["18","30","36","40"], correct: 2, explanation: "Let daughter = x, mother = 2x. 2x − x = 18 → x = 18. Mother's age = 2×18 = 36." },
+{ category: "Ratio & Word Problems", text: "Ahmed's age is 3 times his brother's age, and Ahmed is 6 years older than his brother. How old is Ahmed?", options: ["3","6","9","12"], correct: 2, explanation: "Let brother = x, Ahmed = 3x. 3x − x = 6 → x = 3. Ahmed's age = 3×3 = 9." },
+{ category: "Ratio & Word Problems", text: "Sara's age is 4 times her sister's age, and Sara is 9 years older than her sister. How old is Sara?", options: ["9","12","15","18"], correct: 1, explanation: "Let sister = x, Sara = 4x. 4x − x = 9 → x = 3. Sara's age = 4×3 = 12." },
+{ category: "Ratio & Word Problems", text: "An amount of $360 is split between two people in the ratio 2:7. What is the larger share?", options: ["80","280","140","230"], correct: 1, explanation: "Total parts = 9. Larger share = (7/9) × 360 = $280." },
+{ category: "Ratio & Word Problems", text: "An amount of $400 is split between two people in the ratio 3:5. What is the larger share?", options: ["150","200","250","300"], correct: 2, explanation: "Total parts = 8. Larger share = (5/8) × 400 = $250." },
+{ category: "Ratio & Word Problems", text: "An amount of $250 is split between two people in the ratio 1:4. What is the smaller share?", options: ["50","62.5","100","125"], correct: 0, explanation: "Total parts = 5. Smaller share = (1/5) × 250 = $50." },
+{ category: "Ratio & Word Problems", text: "A student drinks 28 cups of milk in 2 weeks. How many cups does he drink per day?", options: ["1","2","3","4"], correct: 1, explanation: "2 weeks = 14 days. Daily rate = 28 ÷ 14 = 2 cups." },
+{ category: "Ratio & Word Problems", text: "A student drinks 45 cups of juice in 15 days. How many cups does he drink per day?", options: ["2","3","4","5"], correct: 1, explanation: "Daily rate = 45 ÷ 15 = 3 cups." },
+{ category: "Ratio & Word Problems", text: "A farming machine plows 14 acres in 3.5 hours. What is its plowing rate?", options: ["3 acres/hr","4 acres/hr","4.5 acres/hr","5 acres/hr"], correct: 1, explanation: "Rate = 14 ÷ 3.5 = 4 acres per hour." },
+{ category: "Ratio & Word Problems", text: "A farming machine plows 20 acres in 4 hours. What is its plowing rate?", options: ["4 acres/hr","5 acres/hr","6 acres/hr","4.5 acres/hr"], correct: 1, explanation: "Rate = 20 ÷ 4 = 5 acres per hour." },
+{ category: "Ratio & Word Problems", text: "Three people share $2,250. The first takes one third, and the rest is split between the second and third in the ratio 2:3. What is the smaller of the last two shares?", options: ["750","600","900","450"], correct: 1, explanation: "First's share = 2,250÷3 = 750. Remainder = 1,500. Total ratio parts = 5. Smaller share = (2/5)×1,500 = $600." },
+{ category: "Ratio & Word Problems", text: "Three people share $3,000. The first takes one quarter, and the rest is split between the second and third in the ratio 2:3. What is the smaller of the last two shares?", options: ["750","900","1,000","1,125"], correct: 1, explanation: "First's share = 3,000÷4 = 750. Remainder = 2,250. Total ratio parts = 5. Smaller share = (2/5)×2,250 = $900." },
+{ category: "Ratio & Word Problems", text: "A man left an estate of $120,000. His eldest son took one third, and the rest was split between two other sons in the ratio 1:3. What was the smaller son's share?", options: ["20,000","40,000","60,000","30,000"], correct: 0, explanation: "Eldest son = 120,000÷3 = 40,000. Remainder = 80,000. Total ratio parts = 4. Smaller share = (1/4)×80,000 = $20,000." },
+{ category: "Ratio & Word Problems", text: "A man left an estate of $90,000. His eldest son took one third, and the rest was split between two other sons in the ratio 1:3. What was the smaller son's share?", options: ["10,000","15,000","20,000","25,000"], correct: 1, explanation: "Eldest son = 90,000÷3 = 30,000. Remainder = 60,000. Total ratio parts = 4. Smaller share = (1/4)×60,000 = $15,000." },
+{ category: "Ratio & Word Problems", text: "A car travels 180 km in 3 hours. What is its average speed?", options: ["50 km/h","55 km/h","60 km/h","65 km/h"], correct: 2, explanation: "Average speed = distance ÷ time = 180 ÷ 3 = 60 km/h." },
+{ category: "Number Theory", text: "What is one third of (1/3)² ?", options: ["(1/3)¹","(1/3)³","(1/3)²","(1/3)⁴"], correct: 1, explanation: "Dividing by 3 means multiplying by (1/3): (1/3)² × (1/3) = (1/3)³." },
+{ category: "Number Theory", text: "What is one third of (1/3)³ ?", options: ["(1/3)²","(1/3)⁴","(1/3)³","(1/3)⁵"], correct: 1, explanation: "(1/3)³ × (1/3) = (1/3)⁴ (exponents add when multiplying same base)." },
+{ category: "Number Theory", text: "What is one third of (1/3)⁴ ?", options: ["(1/3)³","(1/3)⁵","(1/3)⁴","(1/3)⁶"], correct: 1, explanation: "(1/3)⁴ × (1/3) = (1/3)⁵." },
+{ category: "Number Theory", text: "Two consecutive integers have a product that equals their sum plus 11. What are the two numbers?", options: ["3 and 4","4 and 5","5 and 6","6 and 7"], correct: 1, explanation: "Let the numbers be x and x+1: x(x+1) = x+(x+1)+11. Solving gives x=4, so the numbers are 4 and 5 (4×5=20, 4+5+11=20 ✓)." },
+{ category: "Number Theory", text: "Two consecutive integers have a product that equals their sum plus 19. What are the two numbers?", options: ["4 and 5","5 and 6","6 and 7","7 and 8"], correct: 1, explanation: "Solving x(x+1) = x+(x+1)+19 gives x=5, so the numbers are 5 and 6 (5×6=30, 5+6+19=30 ✓)." },
+{ category: "Number Theory", text: "What number, when multiplied by itself, gives the same result as adding it to itself?", options: ["1","2","3","4"], correct: 1, explanation: "x × x = x + x → x² = 2x → x = 2 (excluding zero)." },
+{ category: "Number Theory", text: "The repeating decimal 0.333... can be written as a fraction. What is its denominator BEFORE simplifying?", options: ["3","9","10","99"], correct: 1, explanation: "0.333... = 3/9, which simplifies to 1/3. The denominator before simplifying is 9." },
+{ category: "Number Theory", text: "The repeating decimal 0.454545... can be written as a fraction. What is its denominator BEFORE simplifying?", options: ["45","90","99","100"], correct: 2, explanation: "A 2-digit repeating block gives 45/99 (which simplifies to 5/11). The denominator before simplifying is 99." },
+{ category: "Number Theory", text: "Three consecutive multiples of 5 add up to 105. What is the largest of these numbers?", options: ["30","35","40","45"], correct: 2, explanation: "The multiples are 30, 35, 40 (30+35+40=105). The largest is 40." },
+{ category: "Number Theory", text: "Three consecutive multiples of 4 add up to 84. What is the largest of these numbers?", options: ["24","28","32","36"], correct: 2, explanation: "The multiples are 24, 28, 32 (24+28+32=84). The largest is 32." },
+{ category: "Number Theory", text: "How many 4-digit numbers with all different digits can be formed from the set {1, 2, 3, 4}?", options: ["12","16","24","64"], correct: 2, explanation: "Using all 4 digits with no repetition gives 4! = 24 arrangements." },
+{ category: "Number Theory", text: "How many 3-digit numbers with all different digits can be formed from the set {1, 2, 3, 4, 5}?", options: ["20","60","120","125"], correct: 1, explanation: "Number of arrangements = 5 × 4 × 3 = 60." },
+{ category: "Number Theory", text: "3 meters and 20 centimeters is equal to:", options: ["32 cm","320 cm","3,200 cm","332 cm"], correct: 1, explanation: "3 m = 300 cm. 300 + 20 = 320 cm." },
+{ category: "Number Theory", text: "2 kilometers and 500 meters is equal to:", options: ["250 m","2,050 m","2,500 m","25,000 m"], correct: 2, explanation: "2 km = 2,000 m. 2,000 + 500 = 2,500 m." },
+{ category: "Number Theory", text: "5 kilograms and 300 grams is equal to:", options: ["530 g","5,030 g","5,300 g","5,003 g"], correct: 2, explanation: "5 kg = 5,000 g. 5,000 + 300 = 5,300 g." },
+{ category: "Number Theory", text: "Which of the following numbers is prime?", options: ["21","29","33","45"], correct: 1, explanation: "21=3×7, 33=3×11, 45=9×5 are all composite. 29 has no divisors other than 1 and itself, so it is prime." },
+{ category: "Number Theory", text: "What is the Least Common Multiple (LCM) of 4 and 6?", options: ["10","12","24","48"], correct: 1, explanation: "Multiples of 4: 4,8,12... Multiples of 6: 6,12... The smallest common multiple is 12." },
+{ category: "Number Theory", text: "What is the Greatest Common Factor (GCF) of 18 and 24?", options: ["3","6","9","12"], correct: 1, explanation: "Factors of 18: 1,2,3,6,9,18. Factors of 24: 1,2,3,4,6,8,12,24. The greatest common factor is 6." },
+{ category: "Number Theory", text: "The sum of two odd numbers is always:", options: ["Odd","Even","Prime","Negative"], correct: 1, explanation: "Any odd number can be written as 2k+1. Adding two odd numbers: (2a+1)+(2b+1) = 2(a+b+1), which is always even." },
+{ category: "Number Theory", text: "Which of the following numbers is a perfect square?", options: ["48","64","90","75"], correct: 1, explanation: "64 = 8², a perfect square. 48, 90, and 75 are not perfect squares." },
+{ category: "Geometry & Angles", text: "How many endpoints does a line segment have?", options: ["Zero","1","2","Infinite"], correct: 2, explanation: "A line segment is bounded by exactly two endpoints — a start point and an end point." },
+{ category: "Geometry & Angles", text: "How many lines of symmetry does an isosceles trapezoid have?", options: ["Zero","1","2","4"], correct: 1, explanation: "An isosceles trapezoid has exactly one line of symmetry, perpendicular to its two parallel sides." },
+{ category: "Geometry & Angles", text: "What is the supplement of a 60° angle?", options: ["30°","90°","120°","300°"], correct: 2, explanation: "Supplementary angles add up to 180°. 180° − 60° = 120°." },
+{ category: "Geometry & Angles", text: "What is the supplement of a 75° angle?", options: ["15°","95°","105°","115°"], correct: 2, explanation: "Supplementary angles add up to 180°. 180° − 75° = 105°." },
+{ category: "Geometry & Angles", text: "What is the complement of a 60° angle?", options: ["30°","120°","90°","40°"], correct: 0, explanation: "Complementary angles add up to 90°. 90° − 60° = 30°." },
+{ category: "Geometry & Angles", text: "What is the complement of a 35° angle?", options: ["45°","55°","65°","145°"], correct: 1, explanation: "Complementary angles add up to 90°. 90° − 35° = 55°." },
+{ category: "Geometry & Angles", text: "Which of the following statements about vertical angles is FALSE?", options: ["They share the same vertex","They are equal in measure","They are NOT equal in measure","They result from two intersecting lines"], correct: 2, explanation: "Vertical angles are always equal in measure, so the statement that they are NOT equal is the false one." },
+{ category: "Geometry & Angles", text: "What is the sum of the angles around a single point?", options: ["180°","270°","360°","540°"], correct: 2, explanation: "The angles that completely surround a single point always add up to 360°." },
+{ category: "Geometry & Angles", text: "A wire in the shape of an equilateral triangle with side length 12 cm is reshaped into a square. What is the area of the square?", options: ["36 cm²","64 cm²","81 cm²","144 cm²"], correct: 2, explanation: "Triangle perimeter = 3×12=36 cm = square perimeter. Square side = 36÷4=9 cm. Area = 9² = 81 cm²." },
+{ category: "Geometry & Angles", text: "A wire in the shape of an equilateral triangle with side length 16 cm is reshaped into a square. What is the area of the square?", options: ["100 cm²","121 cm²","144 cm²","169 cm²"], correct: 2, explanation: "Triangle perimeter = 3×16=48 cm = square perimeter. Square side = 48÷4=12 cm. Area = 12² = 144 cm²." },
+{ category: "Geometry & Angles", text: "How many circular bases does a right circular cylinder have?", options: ["1","2","3","Zero"], correct: 1, explanation: "A right circular cylinder has two parallel, congruent circular bases (top and bottom)." },
+{ category: "Geometry & Angles", text: "How many sides does a regular hexagon have?", options: ["5","6","7","8"], correct: 1, explanation: "A hexagon is a polygon with 6 sides." },
+{ category: "Geometry & Angles", text: "How many sides does a regular pentagon have?", options: ["4","5","6","7"], correct: 1, explanation: "A pentagon is a polygon with 5 sides." },
+{ category: "Geometry & Angles", text: "A triangle has two angles measuring 50° and 70°. What is the measure of the third angle?", options: ["50°","60°","70°","80°"], correct: 1, explanation: "The angles of a triangle add up to 180°. Third angle = 180 − 50 − 70 = 60°." },
+{ category: "Geometry & Angles", text: "A quadrilateral has three angles measuring 80°, 90°, and 100°. What is the measure of the fourth angle?", options: ["70°","80°","90°","100°"], correct: 2, explanation: "The angles of a quadrilateral add up to 360°. Fourth angle = 360 − 80 − 90 − 100 = 90°." },
+{ category: "Geometry & Angles", text: "A rectangle has a length of 8 cm and a width of 5 cm. What is its perimeter?", options: ["13 cm","26 cm","40 cm","20 cm"], correct: 1, explanation: "Perimeter = 2 × (length + width) = 2 × (8+5) = 26 cm." },
+{ category: "Geometry & Angles", text: "A rectangle has a length of 9 cm and a width of 4 cm. What is its area?", options: ["13 cm²","26 cm²","36 cm²","40 cm²"], correct: 2, explanation: "Area = length × width = 9 × 4 = 36 cm²." },
+{ category: "Geometry & Angles", text: "A triangle has a base of 10 cm and a height of 6 cm. What is its area?", options: ["16 cm²","30 cm²","60 cm²","20 cm²"], correct: 1, explanation: "Area = 1/2 × base × height = 1/2 × 10 × 6 = 30 cm²." },
+{ category: "Geometry & Angles", text: "A circle has a radius of 7 cm. Using π ≈ 22/7, what is its circumference?", options: ["22 cm","44 cm","154 cm","88 cm"], correct: 1, explanation: "Circumference = 2πr = 2 × 22/7 × 7 = 44 cm." },
+{ category: "Geometry & Angles", text: "How many faces does a cube have?", options: ["4","6","8","12"], correct: 1, explanation: "A cube has 6 square faces." },
+{ category: "Algebra", text: "What is the value of (b − a)² when a=5 and b=3?", options: ["2","4","6","8"], correct: 1, explanation: "(3 − 5)² = (−2)² = 4." },
+{ category: "Algebra", text: "What is the value of a² + 6b − 4 when a=4 and b=6?", options: ["44","48","52","40"], correct: 1, explanation: "4² + 6×6 − 4 = 16 + 36 − 4 = 48." },
+{ category: "Algebra", text: "What is the value of (a + b)² when a=3 and b=4?", options: ["25","36","49","64"], correct: 2, explanation: "(3+4)² = 7² = 49." },
+{ category: "Algebra", text: "What is the value of a² − b² when a=6 and b=2?", options: ["16","24","32","40"], correct: 2, explanation: "6² − 2² = 36 − 4 = 32." },
+{ category: "Algebra", text: "What is the value of 2a + 3b when a=5 and b=4?", options: ["18","20","22","26"], correct: 2, explanation: "2×5 + 3×4 = 10 + 12 = 22." },
+{ category: "Algebra", text: "What is the value of a³ when a=3?", options: ["9","18","27","30"], correct: 2, explanation: "3³ = 3×3×3 = 27." },
+{ category: "Algebra", text: "What is the value of (a − b)(a + b) when a=7 and b=3?", options: ["21","30","40","49"], correct: 2, explanation: "(7−3)(7+3) = 4×10 = 40 (this is the difference of squares: a²−b² = 49−9 = 40)." },
+{ category: "Algebra", text: "Solve for x: 2x + 5 = 15", options: ["4","5","6","7"], correct: 1, explanation: "2x + 5 = 15 → 2x = 10 → x = 5." },
+{ category: "Algebra", text: "Solve for x: 3x − 7 = 14", options: ["6","7","8","9"], correct: 1, explanation: "3x − 7 = 14 → 3x = 21 → x = 7." },
+{ category: "Algebra", text: "Solve for x: 5x + 2 = 32", options: ["5","6","7","8"], correct: 1, explanation: "5x + 2 = 32 → 5x = 30 → x = 6." },
+{ category: "Algebra", text: "Solve for x: x/3 + 4 = 9", options: ["12","15","18","21"], correct: 1, explanation: "x/3 + 4 = 9 → x/3 = 5 → x = 15." },
+{ category: "Algebra", text: "If x + y ≥ 40 and x = 10, what is the smallest possible integer value of y?", options: ["20","30","31","25"], correct: 1, explanation: "10 + y ≥ 40 → y ≥ 30. The smallest integer satisfying this (inclusive) is 30." },
+{ category: "Algebra", text: "If 2x > 16, what is the smallest possible integer value of x?", options: ["7","8","9","10"], correct: 2, explanation: "2x > 16 → x > 8. Since 8 itself doesn't satisfy the strict inequality, the smallest integer is 9." },
+{ category: "Algebra", text: "If x − 5 ≤ 10, what is the largest possible integer value of x?", options: ["10","15","20","5"], correct: 1, explanation: "x − 5 ≤ 10 → x ≤ 15. The largest integer satisfying this is 15 itself." },
+{ category: "Algebra", text: "Simplify the expression: 3x + 5x", options: ["8x","8x²","15x","2x"], correct: 0, explanation: "Combine like terms: 3x + 5x = 8x." },
+{ category: "Algebra", text: "Simplify the expression: 7y − 2y + 4y", options: ["5y","9y","13y","3y"], correct: 1, explanation: "Combine like terms: 7y − 2y + 4y = 9y." },
+{ category: "Algebra", text: "Using the formula P = 2(l + w), find the perimeter of a rectangle with l=6 and w=4.", options: ["10","20","24","28"], correct: 1, explanation: "P = 2(6+4) = 2×10 = 20." },
+{ category: "Algebra", text: "Using the formula A = 1/2 × b × h, find the area of a triangle with b=10 and h=5.", options: ["15","20","25","50"], correct: 2, explanation: "A = 1/2 × 10 × 5 = 25." },
+{ category: "Algebra", text: "Simplify: x² × x³", options: ["x⁵","x⁶","x¹","x⁹"], correct: 0, explanation: "When multiplying powers with the same base, add the exponents: x² × x³ = x^(2+3) = x⁵." },
+{ category: "Algebra", text: "Simplify: (x³)²", options: ["x⁵","x⁶","x⁹","x¹"], correct: 1, explanation: "When raising a power to a power, multiply the exponents: (x³)² = x^(3×2) = x⁶." }];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let submitted = false;
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('progressBar').style.width = ((current+1)/questions.length*100) + '%';
+  document.getElementById('qCounter').textContent = `Question ${current+1} of ${questions.length}`;
+  document.getElementById('qCategory').textContent = q.category;
+  document.getElementById('qText').textContent = q.text;
+
+  const optsDiv = document.getElementById('qOptions');
+  optsDiv.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  const answered = answers[current] !== null;
+
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+
+    if (answered) {
+      if (idx === q.correct) {
+        btn.classList.add('correct-answer');
+      } else if (idx === answers[current]) {
+        btn.classList.add('wrong-answer');
+      }
+    }
+
+    let iconHtml = '';
+    if (answered && idx === q.correct) iconHtml = '<span class="result-icon">✓</span>';
+    else if (answered && idx === answers[current]) iconHtml = '<span class="result-icon">✗</span>';
+
+    btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span> <span class="opt-text">${opt}</span> ${iconHtml}`;
+    btn.onclick = () => selectAnswer(idx);
+    optsDiv.appendChild(btn);
+  });
+
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === questions.length - 1;
+  document.getElementById('submitBtn').style.display = current === questions.length - 1 ? 'block' : 'none';
+
+  const feedback = document.getElementById('instantFeedback');
+  if (answered) {
+    const isCorrect = answers[current] === q.correct;
+    feedback.style.display = 'block';
+    feedback.className = 'instant-feedback ' + (isCorrect ? 'correct' : 'wrong');
+    feedback.textContent = isCorrect ? '✓ Correct answer!' : `✗ Incorrect — the correct answer is: ${letters[q.correct]}) ${q.options[q.correct]}`;
+  } else {
+    feedback.style.display = 'none';
+  }
+
+  const explainBtn = document.getElementById('explainBtn');
+  const explainBox = document.getElementById('explanationBox');
+  explainBox.style.display = 'none';
+  explainBtn.textContent = '💡 Show Explanation';
+  explainBtn.style.display = answered ? 'block' : 'none';
+}
+
+function selectAnswer(idx) {
+  if (submitted || answers[current] !== null) return;
+  answers[current] = idx;
+  renderQuestion();
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) { current++; renderQuestion(); }
+}
+function prevQuestion() {
+  if (current > 0) { current--; renderQuestion(); }
+}
+
+function toggleExplanation() {
+  const q = questions[current];
+  const box = document.getElementById('explanationBox');
+  const btn = document.getElementById('explainBtn');
+  if (box.style.display === 'block') {
+    box.style.display = 'none';
+    btn.textContent = '💡 Show Explanation';
+  } else {
+    const isCorrect = answers[current] === q.correct;
+    box.className = 'explanation-box ' + (isCorrect ? 'correct' : 'wrong');
+    box.innerHTML = `<span class="verdict">${isCorrect ? '✓ Correct Answer' : '✗ Incorrect Answer'}</span>${q.explanation}`;
+    box.style.display = 'block';
+    btn.textContent = '💡 Hide Explanation';
+  }
+}
+
+function submitExam() {
+  submitted = true;
+  let score = 0;
+  answers.forEach((a, i) => { if (a === questions[i].correct) score++; });
+  const pct = (score / questions.length * 100).toFixed(1);
+
+  document.getElementById('examView').style.display = 'none';
+  document.getElementById('resultView').style.display = 'block';
+
+  document.getElementById('resultEmoji').textContent = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📚';
+  document.getElementById('resultScore').textContent = `${score} out of ${questions.length} correct`;
+  document.getElementById('resultPct').textContent = `${pct}%`;
+  document.getElementById('resultMsg').textContent = pct >= 80 ? '🌟 Excellent! You are outstanding' : pct >= 60 ? '✓ Great job, keep practicing' : '📖 More review is needed';
+
+  const circumference = 352;
+  const offset = circumference - (pct / 100) * circumference;
+  const ring = document.getElementById('ringFill');
+  setTimeout(() => { ring.style.transition = 'stroke-dashoffset 1s ease'; ring.style.strokeDashoffset = offset; }, 100);
+  document.getElementById('resultRingValue').textContent = pct + '%';
+
+  buildCategoryBreakdown();
+  buildReview();
+}
+
+function buildCategoryBreakdown() {
+  const cats = {};
+  questions.forEach((q, i) => {
+    if (!cats[q.category]) cats[q.category] = { correct: 0, total: 0 };
+    cats[q.category].total++;
+    if (answers[i] === q.correct) cats[q.category].correct++;
+  });
+
+  const wrap = document.getElementById('catBreakdown');
+  wrap.innerHTML = '';
+  Object.keys(cats).forEach(cat => {
+    const c = cats[cat];
+    const catPct = (c.correct / c.total * 100).toFixed(0);
+    const row = document.createElement('div');
+    row.className = 'cat-row';
+    row.innerHTML = `
+      <div class="cat-row-top">
+        <span>${cat}</span>
+        <span class="cat-score">${c.correct}/${c.total}</span>
+      </div>
+      <div class="cat-bar-wrap"><div class="cat-bar-fill" style="width:${catPct}%"></div></div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+function buildReview() {
+  const letters = ['A','B','C','D'];
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  questions.forEach((q, i) => {
+    const userAns = answers[i];
+    const isCorrect = userAns === q.correct;
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.innerHTML = `
+      <div class="q-num">Question ${i+1} — ${q.category}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="ans-line ${isCorrect ? 'correct' : 'wrong'}">
+        Your answer: ${userAns !== null ? letters[userAns] + ') ' + q.options[userAns] : 'Not answered'} ${isCorrect ? '✓' : '✗'}
+      </div>
+      ${!isCorrect ? `<div class="ans-line correct">Correct answer: ${letters[q.correct]}) ${q.options[q.correct]}</div>` : ''}
+      <div class="explain-line">${q.explanation}</div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function toggleReview() {
+  const list = document.getElementById('reviewList');
+  list.style.display = list.style.display === 'block' ? 'none' : 'block';
+}
+
+function restartExam() {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  submitted = false;
+  document.getElementById('examView').style.display = 'block';
+  document.getElementById('resultView').style.display = 'none';
+  document.getElementById('reviewList').style.display = 'none';
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
